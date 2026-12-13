@@ -217,7 +217,7 @@ body.lit #aurora{opacity:1}
   <h2 class="fade-rise" style="transition-delay:.1s">Hurray!</h2>
   <p class="fade-rise" style="transition-delay:.25s">Thank you for your yes.</p>
   <p class="fade-rise" style="transition-delay:.4s">Every day from now on, I'll choose you a little more than yesterday.</p>
-  <button id="promise-btn" class="fade-rise" style="transition-delay:.4s">One more thing 💌</button>
+  <button id="promise-btn" class="fade-rise" style="transition-delay:.6s">One more thing 💌</button>
   <div class="sign fade-rise" style="transition-delay:.75s">— with all my love</div>
 </div>
 
@@ -232,7 +232,7 @@ body.lit #aurora{opacity:1}
   <canvas id="aur2"></canvas>
   <div id="ui"></div>
   <div id="onemore-overlay"><div id="onemore-panel">
-    <p>Now that it's official — let's actually go somewhere.<br>Shall we?</p>
+    <p>Now that it's official-let's go somewhere.<br>Shall we?</p>
     <a id="onemore-maps-btn" href="https://www.google.com/maps/search/romantic+date+spots+near+me" target="_blank" rel="noopener">Find a spot near me 📍</a>
     <div id="onemore-goodluck">🍀With My Love🍀</div>
   </div></div>
@@ -327,13 +327,13 @@ const N=1500,ring={x:W/2,y:140};
 const P=Array.from({length:N},()=>({a:Math.random()*6.283,j:Math.random()-.5,s:Math.random(),x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:0,vy:0}));
 let mode='dust';
 const gc=['rgba(255,210,122,.6)','rgba(255,122,168,.55)','rgba(180,140,255,.5)'];let NP=[],fw=[],cycle=null;
-let PP=[],PR=[],pleaseT=null;
+let PP=[],PR=[],pleaseT=null,modeT=0,exiting=false,exitStart=0;
 function textPts(str,fs,cy,emo){const o=document.createElement('canvas');o.width=W;o.height=H;const q=o.getContext('2d');
   q.font=emo?`${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif`:`700 ${fs}px "Playfair Display",serif`;q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';q.fillText(str,W/2,cy);
   const d=q.getImageData(0,0,W,H).data,a=[];const st=3;for(let y=0;y<H;y+=st)for(let xx=0;xx<W;xx+=st){const k=(y*W+xx)*4;if(d[k+3]>128)a.push([xx,y,emo?`rgb(${d[k]},${d[k+1]},${d[k+2]})`:`rgb(255,${150+Math.round(95*xx/W)},${205-Math.round(70*xx/W)})`])}
   return a.sort(()=>Math.random()-.5)}
-function stopPlease(){clearInterval(pleaseT);pleaseT=null;const sl=$('seal');if(sl)sl.style.opacity=''}
-function startPlease(){stopPlease();PP=textPts('Please',Math.min(W*.34,150),H*.16);PR=textPts('🙏',Math.min(W*.46,180),H*.15,1);const sl=$('seal');sl.style.transition='opacity .8s';sl.style.opacity='0';setMode('please');pleaseT=setInterval(()=>setMode(mode==='please'?'pray':'please'),3000)}
+function stopPlease(){clearTimeout(pleaseT);pleaseT=null;exiting=false;const sl=$('seal');if(sl)sl.style.opacity=''}
+function startPlease(){stopPlease();PP=textPts('Please',Math.min(W*.34,150),H*.16);PR=textPts('🙏',Math.min(W*.46,180),H*.15,1);const sl=$('seal');sl.style.transition='opacity .8s';sl.style.opacity='0';setMode('please');const cyc=()=>{pleaseT=setTimeout(()=>{exiting=true;exitStart=performance.now();pleaseT=setTimeout(()=>{exiting=false;setMode(mode==='please'?'pray':'please');cyc()},600)},4400)};cyc()}
 function buildNames(){
   const s=her+' 🤍 '+him,o=document.createElement('canvas');o.width=W;o.height=H;const q=o.getContext('2d'),fs=Math.min(60,W*.9/(s.length*.56));
   q.font=`700 ${fs}px "Playfair Display",serif`;q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';q.fillText(s,W/2,Math.max(fs*1.3,H*.12));
@@ -353,7 +353,8 @@ function setRing(){const r=$('seal').getBoundingClientRect();ring.x=r.left+r.wid
 addEventListener('resize',size);
 addEventListener('pointermove',e=>{if(!m.on){cx=e.clientX;cy=e.clientY}m.x=e.clientX;m.y=e.clientY;m.on=1;cur.style.opacity=1});
 function setMode(n){
-  if(n===mode)return;mode=n;
+  if(n===mode)return;mode=n;modeT=performance.now();
+  if(n==='please'||n==='pray'){const L=n==='please'?PP:PR;P.forEach((p,i)=>{const q=L.length?L[i%L.length]:[W/2,H*.15];p.sx=q[0]+(Math.random()-.5)*90;p.sy=n==='please'?H+20+Math.random()*H*.45:-20-Math.random()*H*.45;p.x=p.sx;p.y=p.sy;p.dl=Math.random()*.6;p.dur=.9+Math.random()*.4;p.exo=0})}
   if(n==='ring')setRing();
   if(n==='heart')P.forEach(p=>{p.x+=(Math.random()-.5)*160;p.y+=(Math.random()-.5)*160});
   if(n==='fall')P.forEach(p=>{p.vx=(Math.random()-.5)*1.6;p.vy=-Math.random()*2});
@@ -371,14 +372,14 @@ function frame(){
   x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
   const S=Math.min(W*.85,H*.8)/34,col=mode==='please'||mode==='pray'?'rgba(255,205,215,.95)':mode==='names'?'rgba(255,220,160,.95)':mode==='heart'?'rgba(255,95,145,.7)':mode==='ring'?'rgba(245,175,195,.85)':mode==='fall'?'rgba(200,120,150,.4)':'rgba(245,163,187,.22)';
   x.fillStyle=col;
-  if(mode==='please'||mode==='pray'){const gr2=Math.min(W*.6,H*.5),gg=x.createRadialGradient(W/2,H*.17,0,W/2,H*.17,gr2);gg.addColorStop(0,'rgba(255,130,190,.24)');gg.addColorStop(.6,'rgba(255,130,190,.08)');gg.addColorStop(1,'rgba(255,130,190,0)');x.fillStyle=gg;x.fillRect(0,0,W,H)}
+  if(mode==='please'||mode==='pray'){const gr2=Math.min(W*.6,H*.5),gg=x.createRadialGradient(W/2,H*.17,0,W/2,H*.17,gr2);gg.addColorStop(0,'rgba(255,130,190,.13)');gg.addColorStop(.6,'rgba(255,130,190,.04)');gg.addColorStop(1,'rgba(255,130,190,0)');x.fillStyle=gg;x.fillRect(0,0,W,H)}
   const ps=mode==='please'||mode==='pray'?3:2.2,lr=mode==='please'||mode==='pray'?.14:.05;for(let i=0;i<P.length;i++){const p=P[i];
     if(mode==='dust'){p.x+=Math.cos(p.a+T*.5)*.25;p.y+=Math.sin(p.a*2+T*.5)*.25;}
     else if(mode==='fall'){p.vy+=.04;p.x+=p.vx;p.y+=p.vy;}
     else{
       let tx,ty;
       if(mode==='galaxy'){const u=p.s**.7,gr=u*Math.min(W,H)*.52+p.j*14,an=(p.j>0?0:3.14)+u*7+T*(1.6-u*1.2);tx=W/2+Math.cos(an)*gr;ty=H*.5+Math.sin(an)*gr*.7;x.fillStyle=gc[p.s<.3?0:p.s<.65?1:2]}
-      else if(mode==='please'||mode==='pray'){const L=mode==='please'?PP:PR;if(!L.length){const a=p.a+T*.8,r=50+p.j*14;tx=ring.x+Math.cos(a)*r;ty=ring.y+Math.sin(a)*r;x.fillStyle=col}else{const q=L[i%L.length];tx=q[0]+p.j*1.2;ty=q[1]+p.j*1.2;x.fillStyle=q[2]}}
+      else if(mode==='please'||mode==='pray'){const L=mode==='please'?PP:PR;if(!L.length){const a=p.a+T*.8,r=50+p.j*14;tx=ring.x+Math.cos(a)*r;ty=ring.y+Math.sin(a)*r;x.fillStyle=col}else{const q=L[i%L.length],u0=Math.max(0,Math.min(1,((performance.now()-modeT)/1000-p.dl)/p.dur)),e=1-Math.pow(1-u0,3);const et=exiting?(performance.now()-exitStart)/1000:0,xo=exiting?(mode==='please'?-1:1)*(et*400+et*et*1800)*(1+(i%5)*.12):0;p.x=p.sx+(q[0]-p.sx)*e;p.y=p.sy+(q[1]-p.sy)*e+xo;x.fillStyle=q[2];x.fillRect(p.x,p.y,ps,ps);continue}}
       else if(mode==='names'&&NP.length){const q=NP[i%NP.length];tx=q[0]+p.j*1.2;ty=q[1]+p.j*1.2}
       else if(mode==='ring'){const a=p.a+T*.8,r=50+p.j*14;tx=ring.x+Math.cos(a)*r;ty=ring.y+Math.sin(a)*r}
       else{const a=p.a,f=.3+.7*Math.sqrt(p.s),hx=16*Math.sin(a)**3,hy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));
